@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ARJO OCR</title>
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" title="Menu">☰</button>
+  <img class="brand-icon" src="../assets/icon-64.png" alt="">
+  <div class="brand-text"><h1>ARJO OCR</h1><p id="statusLine">Image to text with local Tesseract — offline</p></div>
+  
+</header>
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+  <div class="drawer-head"><img class="brand-icon" src="../assets/icon-64.png" alt=""><strong>ARJO OCR</strong>
+  <button id="drawerClose" class="icon-btn" aria-label="Close menu">✕</button></div>
+  <nav class="drawer-nav"><button data-view="ocr" class="nav-item is-active">Recognize</button><button data-view="guide" class="nav-item">Guide</button></nav>
+  <div class="arj-menu-foot"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></div>
+</aside>
+<main id="main">
+
+<section id="view-ocr" class="view is-active" aria-label="OCR">
+  <div id="engineBanner" class="banner warn" role="status">Checking for the Tesseract OCR engine…</div>
+  <div id="drop" class="drop" tabindex="0">
+    <p><strong>Drop an image here</strong>, paste one, or</p>
+    <button id="pickBtn" class="btn btn-gold">Choose image…</button>
+    <input id="fileInput" type="file" accept="image/*" hidden>
+    <p class="small">Screenshots, scans and photos. Recognition runs locally — nothing is uploaded.</p>
+  </div>
+  <div class="panel" id="previewPanel" hidden>
+    <h3>Image</h3>
+    <div class="form-row">
+      <div class="grow"><p class="muted small">Original</p><img id="origPreview" class="preview" alt="Original image"></div>
+      <div class="grow"><p class="muted small">Preprocessed (sent to OCR)</p><img id="prePreview" class="preview" alt="Preprocessed image"></div>
+    </div>
+    <p id="imageInfo" class="muted small"></p>
+  </div>
+  <div class="panel">
+    <h3>Preprocessing</h3>
+    <div class="form-row">
+      <label class="check"><input id="grayscale" type="checkbox" checked> Grayscale</label>
+      <label class="check"><input id="thresholdOn" type="checkbox"> Binarize (threshold)</label>
+      <label>Threshold <span id="thresholdVal">160</span>
+        <input id="threshold" type="range" min="0" max="255" value="160"></label>
+      <label class="check"><input id="invert" type="checkbox"> Invert (light text on dark)</label>
+      <label>Upscale
+        <select id="upscale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+    </div>
+    <h3>Recognition</h3>
+    <div class="form-row">
+      <label>Language<select id="lang"><option value="eng">eng</option></select></label>
+      <label>Page layout<select id="psm"></select></label>
+      <label class="check"><input id="wantConfidence" type="checkbox" checked> Report confidence</label>
+    </div>
+    <div class="toolbar">
+      <button id="runBtn" class="btn" disabled>Recognize text</button>
+      <span id="runStatus" class="muted grow" role="status"></span>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Recognized text</h3>
+    <label>Result (editable)
+      <textarea id="result" rows="10" spellcheck="false" placeholder="Recognized text will appear here."></textarea></label>
+    <div class="toolbar mt10">
+      <button id="copyBtn" class="btn btn-ghost">Copy text</button>
+      <button id="saveBtn" class="btn btn-ghost">Save as .txt…</button>
+      <span id="resultStats" class="muted grow"></span>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Session history</h3>
+    <div id="history" class="card-list"><p class="muted">No recognitions yet this session.</p></div>
+  </div>
+</section>
+
+<section id="view-guide" class="view guide" aria-label="Guide">
+<h2>Guide</h2>
+<p>ARJO OCR uses the system <strong>Tesseract</strong> engine locally — no uploads, no fake recognizer. If Tesseract is missing the app says so and shows <code>sudo apt install tesseract-ocr</code>; add language packs such as <code>tesseract-ocr-fas</code> as needed, then restart.</p><p>Drop, paste or choose an image, tune preprocessing (grayscale, threshold, invert, upscale), pick language and layout mode, then <strong>Recognize text</strong>. Average confidence is reported; copy or save the result as .txt. Session history keeps the last 20 results.</p>
+</section>
+</main>
+<footer class="arj-footer"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></footer>
+<script src="core.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
